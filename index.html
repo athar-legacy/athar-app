@@ -128,7 +128,7 @@ input:focus,select:focus{outline:none;box-shadow:0 0 12px rgba(92,255,163,.6)}
 const webAppUrl='https://script.google.com/macros/s/AKfycbyMbo87H2nz1c2I9pV1j20A80XKL9mr6ahEhXjMnjWG6j4IjyvaCBBReRhe_gPkVA5s/exec';
 const code=new URLSearchParams(location.search).get('code');
 const $=id=>document.getElementById(id);
-let lang='ar',editing=false,globalData={},currentPass='';
+let lang='ar',editing=false,globalData={},editPass='';
 
 const T={
 ar:{d1:'في أثَـــر، نحوّل القطع الفنية إلى مخازن رقمية للذكريات.',d2:'دمجنا سحر الريزن اليدوي بتقنية NFC المتطورة لتخليد هويتك بلمسة واحدة من جوالك.',
@@ -141,7 +141,7 @@ pBlood:'فصيلة الدم',pMed:'أمراض مزمنة أو حساسية؟',pP
 regtitle:'تفعيل قطعة جديدة',updatetitle:'تحديث بيانات الأثر',subreg:'بث الحياة في أثرك',subup:'حفظ التغييرات',
 load1:'جاري البحث عن صاحب الأثر...',load2:'تم العثور على المعلومات!',load3:'قطعة جديدة.. مرحباً بك في عالم أثَر',
 locMsg:'وجدت قطعتك من أثر 🤍 هذا موقعي:',locErr:'تعذر تحديد الموقع. فعّل صلاحية الموقع وأعد المحاولة.',
-prompt:'أدخل كلمة السر (4 أرقام):',bad:'كلمة السر غير صحيحة.',ok:'تم بنجاح!',proc:'جاري الحفظ...',quick:''},
+prompt:'أدخل كلمة السر (4 أرقام):',bad:'كلمة السر غير صحيحة.',locked:'تم إيقاف المحاولات مؤقتاً. حاول بعد 15 دقيقة.',neterr:'تعذر الاتصال. تأكد من الإنترنت وأعد المحاولة.',ok:'تم بنجاح!',proc:'جاري الحفظ...',quick:''},
 en:{d1:'At Athar, we turn art pieces into digital keepsakes.',d2:'Handmade resin meets NFC to carry your identity with one tap of your phone.',
 found:'An Athar piece was found 🤍',thanks:'Thank you for your honesty. The owner is waiting to hear from you.',
 call:'Call',wa:'WhatsApp',loc:'Send my location to the owner',save:'Save to Contacts',med:'Emergency medical info',
@@ -152,7 +152,7 @@ pBlood:'Blood type',pMed:'Chronic disease or allergy?',pPass:'Password (4 digits
 regtitle:'Activate a new piece',updatetitle:'Update Athar data',subreg:'Breathe life into your Athar',subup:'Save changes',
 load1:'Searching for the owner...',load2:'Information found!',load3:'New piece.. Welcome to Athar',
 locMsg:'I found your Athar piece 🤍 here is my location:',locErr:'Could not get location. Allow location access and try again.',
-prompt:'Enter password (4 digits):',bad:'Incorrect password.',ok:'Done!',proc:'Saving...',quick:''}};
+prompt:'Enter password (4 digits):',bad:'Incorrect password.',locked:'Attempts paused. Try again in 15 minutes.',neterr:'Connection failed. Check your internet and try again.',ok:'Done!',proc:'Saving...',quick:''}};
 
 const medicalDict={"حساسية اللاكتوز":"Lactose Intolerance","حساسية الحليب":"Milk Allergy","حساسية الفول السوداني":"Peanut Allergy","حساسية المكسرات":"Tree Nut Allergy","حساسية القمح":"Wheat Allergy","حساسية الجلوتين":"Gluten Allergy / Celiac","حساسية البيض":"Egg Allergy","حساسية السمك":"Fish Allergy","حساسية المأكولات البحرية":"Seafood Allergy","حساسية الصويا":"Soy Allergy","حساسية البنسلين":"Penicillin Allergy","حساسية السلفا":"Sulfa Allergy","حساسية المضادات الحيوية":"Antibiotic Allergy","حساسية الأسبرين":"Aspirin Allergy","حساسية الإيبوبروفين":"Ibuprofen Allergy","حساسية اللاتكس":"Latex Allergy","سكر":"Diabetes","السكر":"Diabetes","مرض السكر":"Diabetes","السكري":"Diabetes","ضغط":"Hypertension","الضغط":"Hypertension","ارتفاع الضغط":"High Blood Pressure","ربو":"Asthma","الربو":"Asthma","صرع":"Epilepsy","الصرع":"Epilepsy","أمراض قلب":"Heart Disease","القلب":"Heart Disease","قولون عصبي":"Irritable Bowel Syndrome","غدة درقية":"Thyroid Disorder"};
 const CHIPS=["حساسية اللاكتوز","حساسية البنسلين","حساسية الفول السوداني","حساسية المكسرات","سكر","ضغط","ربو","صرع"];
@@ -195,12 +195,12 @@ function toggleLanguage(){
   applyLang();
   if(globalData.name)renderData(globalData);
 }
+function toggleMed(){const b=$('medBox');b.style.display=b.style.display==='block'?'none':'block'}
 function togglePass(){
   const i=$('regPass'),show=i.type==='password';
   i.type=show?'text':'password';
   $('eyeBtn').innerHTML=`<i class="fas fa-eye${show?'-slash':''}"></i>`;
 }
-function toggleMed(){const b=$('medBox');b.style.display=b.style.display==='block'?'none':'block'}
 
 async function changeMsg(txt,p,d=1200){
   const m=$('m-text');m.style.opacity='0';
@@ -226,7 +226,6 @@ async function run(){
 }
 
 function renderData(d){
-  currentPass=d.password!=null?String(d.password).trim():'';
   const t=T[lang];
   let h=`<div class="box" style="--i:0"><strong>${t.nameL}</strong><span>${esc(d.name)}</span></div>
   <div class="box" style="--i:1"><strong>${t.phoneL}</strong><span dir="ltr">${esc(d.phone)}</span></div>`;
@@ -265,15 +264,22 @@ function saveContact(){
   document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
 
-function unlockEdit(){
-  const u=prompt(T[lang].prompt);
+async function unlockEdit(){
+  const t=T[lang];
+  const u=prompt(t.prompt);
   if(u===null)return;
-  if(String(u).trim()===currentPass&&currentPass!==''){
-    $('displayCard').style.display='none';
-    $('regCard').style.display='block';
-    setTimeout(()=>$('regCard').style.opacity='1',50);
-    setMode(true);
-  }else alert(T[lang].bad);
+  const pass=String(u).trim();
+  try{
+    const r=await fetch(`${webAppUrl}?verify=${encodeURIComponent(code)}&pass=${encodeURIComponent(pass)}`);
+    const d=await r.json();
+    if(d.ok){
+      editPass=pass;
+      $('displayCard').style.display='none';
+      $('regCard').style.display='block';
+      setTimeout(()=>$('regCard').style.opacity='1',50);
+      setMode(true);
+    }else alert(d.locked?t.locked:t.bad);
+  }catch(e){alert(t.neterr)}
 }
 
 function finish(id){
@@ -320,6 +326,7 @@ $('regForm').onsubmit=function(e){
   params.append('medical',$('regMed').value);
   params.append('password',String($('regPass').value).trim());
   params.append('itemCode',$('hCode').value);
+  if(editing)params.append('oldPassword',editPass);
   fetch(webAppUrl,{method:'POST',mode:'no-cors',body:params})
   .then(()=>{btn.textContent='✓ '+t.ok;btn.style.background='#25d366';setTimeout(()=>location.reload(),1300)})
   .catch(()=>{btn.disabled=false;setMode(editing)});
