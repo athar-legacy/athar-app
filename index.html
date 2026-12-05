@@ -64,17 +64,20 @@ input:focus,select:focus{outline:none;box-shadow:0 0 12px rgba(92,255,163,.6)}
 h1,.logo{font-size:0;color:transparent;height:90px;margin:0 auto 6px;background:url(logo.png) center/contain no-repeat;animation:neon 3s ease-in-out infinite}
 .logo{height:70px}
 @keyframes neon{0%,100%{filter:drop-shadow(0 0 6px #5cffa3)}50%{filter:drop-shadow(0 0 20px #5cffa3) drop-shadow(0 0 4px #fff)}}
+#introCv{position:absolute;inset:0;width:100%;height:100%}
+#loading-screen{background:#000;backdrop-filter:none}
+.neon-msg{position:absolute;bottom:11%;left:0;right:0;margin:0;font-size:.95rem}
+.about{font-size:.88rem;color:#cfe;line-height:1.7;margin:10px 0;text-align:start}
+.steps{text-align:start;padding-inline-start:22px;margin:8px 0;color:#ddd;font-size:.9rem;line-height:1.9}
+.tip{display:none;font-size:.8rem;color:var(--neon-2);margin:6px 0 0;text-align:start}
+.inst{display:none;text-align:start;font-size:.85rem;line-height:1.7;color:#ddd;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;margin:6px 0;border-inline-start:3px solid var(--neon)}
 </style>
 </head>
 <body>
 <button id="langToggle" onclick="toggleLanguage()">EN / عربي</button>
 <div id="canvas-container"><canvas id="nfc-canvas"></canvas></div>
 
-<div id="loading-screen"><div class="loading-card">
-  <div class="logo">أثَـــر</div>
-  <div id="m-text" class="neon-msg"></div>
-  <div class="loader-wrapper"><div id="loader-bar"></div></div>
-</div></div>
+<div id="loading-screen"><canvas id="introCv"></canvas><div id="m-text" class="neon-msg"></div></div>
 
 <div class="card" id="mainLanding">
   <h1>أثَـــر</h1>
@@ -82,6 +85,10 @@ h1,.logo{font-size:0;color:transparent;height:90px;margin:0 auto 6px;background:
   <div class="description">
     <p data-i="d1"></p><p data-i="d2"></p>
   </div>
+  <div class="about" data-i="about"></div>
+  <div class="sec" data-i="howT"></div>
+  <ol class="steps"><li data-i="s1"></li><li data-i="s2"></li><li data-i="s3"></li></ol>
+  <p class="tip" id="iosTip" data-i="iosTip"></p>
   <div class="sign">PROJECT BY: WELF BASSAM</div>
 </div>
 
@@ -101,6 +108,8 @@ h1,.logo{font-size:0;color:transparent;height:90px;margin:0 auto 6px;background:
   </div>
   <div id="medBox"></div>
   <div class="btns"><button class="btn ghost" onclick="saveContact()"><i class="fas fa-address-card"></i> <span data-i="save"></span></button></div>
+  <div class="btns"><button class="btn ghost" onclick="toggleInst()"><i class="fas fa-mobile-screen"></i> <span data-i="inst"></span></button></div>
+  <div class="inst" id="instBox"></div>
 </div>
 
 <div class="card" id="regCard">
@@ -133,7 +142,7 @@ h1,.logo{font-size:0;color:transparent;height:90px;margin:0 auto 6px;background:
 const webAppUrl='https://script.google.com/macros/s/AKfycbyMbo87H2nz1c2I9pV1j20A80XKL9mr6ahEhXjMnjWG6j4IjyvaCBBReRhe_gPkVA5s/exec';
 const code=new URLSearchParams(location.search).get('code');
 const $=id=>document.getElementById(id);
-let lang='ar',editing=false,globalData={},editPass='';
+let lang=/^ar/i.test(navigator.language||'ar')?'ar':'en',editing=false,globalData={},editPass='';
 
 const T={
 ar:{d1:'في أثَـــر، نحوّل القطع الفنية إلى مخازن رقمية للذكريات.',d2:'دمجنا سحر الريزن اليدوي بتقنية NFC المتطورة لتخليد هويتك بلمسة واحدة من جوالك.',
@@ -146,7 +155,9 @@ pBlood:'فصيلة الدم',pMed:'أمراض مزمنة أو حساسية؟',pP
 regtitle:'تفعيل قطعة جديدة',updatetitle:'تحديث بيانات الأثر',subreg:'بث الحياة في أثرك',subup:'حفظ التغييرات',
 load1:'جاري البحث عن صاحب الأثر...',load2:'تم العثور على المعلومات!',load3:'قطعة جديدة.. مرحباً بك في عالم أثَر',
 locMsg:'وجدت قطعتك من أثر 🤍 هذا موقعي:',locErr:'تعذر تحديد الموقع. فعّل صلاحية الموقع وأعد المحاولة.',
-prompt:'أدخل كلمة السر (4 أرقام):',bad:'كلمة السر غير صحيحة.',locked:'تم إيقاف المحاولات مؤقتاً. حاول بعد 15 دقيقة.',neterr:'تعذر الاتصال. تأكد من الإنترنت وأعد المحاولة.',ok:'تم بنجاح!',proc:'جاري الحفظ...',quick:''},
+prompt:'أدخل كلمة السر (4 أرقام):',bad:'كلمة السر غير صحيحة.',locked:'تم إيقاف المحاولات مؤقتاً. حاول بعد 15 دقيقة.',neterr:'تعذر الاتصال. تأكد من الإنترنت وأعد المحاولة.',ok:'تم بنجاح!',proc:'جاري الحفظ...',
+about:'ميدالية وملصق يتوهجان في الظلام، فيهما شريحة NFC. إذا ضاعت وقرّب أحد جواله منها، تظهر له بياناتك للتواصل معك.',howT:'كيف تفعّل قطعتك',s1:'قرّب جوالك من القطعة.',s2:'اضغط على الإشعار الذي يظهر لك.',s3:'سجّل بياناتك واختر كلمة سر من 4 أرقام.',iosTip:'على الآيفون يظهر إشعار صغير بعد التقريب، اضغط عليه لفتح الصفحة.',
+inst:'أضف صفحتك إلى الشاشة الرئيسية',instIos:'آيفون: اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية». ستفتح صفحتك مباشرة.',instAnd:'أندرويد: اضغط قائمة المتصفح (⋮)، ثم «إضافة إلى الشاشة الرئيسية».'},
 en:{d1:'At Athar, we turn art pieces into digital keepsakes.',d2:'Handmade resin meets NFC to carry your identity with one tap of your phone.',
 found:'An Athar piece was found 🤍',thanks:'Thank you for your honesty. The owner is waiting to hear from you.',
 call:'Call',wa:'WhatsApp',loc:'Send my location to the owner',save:'Save to Contacts',med:'Emergency medical info',
@@ -157,7 +168,9 @@ pBlood:'Blood type',pMed:'Chronic disease or allergy?',pPass:'Password (4 digits
 regtitle:'Activate a new piece',updatetitle:'Update Athar data',subreg:'Breathe life into your Athar',subup:'Save changes',
 load1:'Searching for the owner...',load2:'Information found!',load3:'New piece.. Welcome to Athar',
 locMsg:'I found your Athar piece 🤍 here is my location:',locErr:'Could not get location. Allow location access and try again.',
-prompt:'Enter password (4 digits):',bad:'Incorrect password.',locked:'Attempts paused. Try again in 15 minutes.',neterr:'Connection failed. Check your internet and try again.',ok:'Done!',proc:'Saving...',quick:''}};
+prompt:'Enter password (4 digits):',bad:'Incorrect password.',locked:'Attempts paused. Try again in 15 minutes.',neterr:'Connection failed. Check your internet and try again.',ok:'Done!',proc:'Saving...',
+about:'A glow-in-the-dark keychain or sticker with an NFC chip. If it is lost, anyone who taps it with a phone sees how to reach you.',howT:'How to activate your piece',s1:'Hold your phone near the piece.',s2:'Tap the notification that appears.',s3:'Enter your details and choose a 4-digit password.',iosTip:'On iPhone a small notification appears after tapping. Tap it to open the page.',
+inst:'Add your page to the Home Screen',instIos:'iPhone: tap Share in Safari, then "Add to Home Screen". Your page will open directly.',instAnd:'Android: tap the browser menu (⋮), then "Add to Home screen".'}};
 
 const medicalDict={"حساسية اللاكتوز":"Lactose Intolerance","حساسية الحليب":"Milk Allergy","حساسية الفول السوداني":"Peanut Allergy","حساسية المكسرات":"Tree Nut Allergy","حساسية القمح":"Wheat Allergy","حساسية الجلوتين":"Gluten Allergy / Celiac","حساسية البيض":"Egg Allergy","حساسية السمك":"Fish Allergy","حساسية المأكولات البحرية":"Seafood Allergy","حساسية الصويا":"Soy Allergy","حساسية البنسلين":"Penicillin Allergy","حساسية السلفا":"Sulfa Allergy","حساسية المضادات الحيوية":"Antibiotic Allergy","حساسية الأسبرين":"Aspirin Allergy","حساسية الإيبوبروفين":"Ibuprofen Allergy","حساسية اللاتكس":"Latex Allergy","سكر":"Diabetes","السكر":"Diabetes","مرض السكر":"Diabetes","السكري":"Diabetes","ضغط":"Hypertension","الضغط":"Hypertension","ارتفاع الضغط":"High Blood Pressure","ربو":"Asthma","الربو":"Asthma","صرع":"Epilepsy","الصرع":"Epilepsy","أمراض قلب":"Heart Disease","القلب":"Heart Disease","قولون عصبي":"Irritable Bowel Syndrome","غدة درقية":"Thyroid Disorder"};
 const CHIPS=["حساسية اللاكتوز","حساسية البنسلين","حساسية الفول السوداني","حساسية المكسرات","سكر","ضغط","ربو","صرع"];
@@ -199,7 +212,14 @@ function toggleLanguage(){
   const r=$('htmlRoot');r.dir=lang==='ar'?'rtl':'ltr';r.lang=lang;
   applyLang();
   if(globalData.name)renderData(globalData);
+  if($('instBox').style.display==='block')instRender();
 }
+function instRender(){
+  const t=T[lang],u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u),an=/Android/.test(u);
+  $('instBox').textContent=ios?t.instIos:an?t.instAnd:t.instIos+'\n'+t.instAnd;
+  $('instBox').style.whiteSpace='pre-line';
+}
+function toggleInst(){const b=$('instBox');if(b.style.display==='block'){b.style.display='none'}else{instRender();b.style.display='block'}}
 function toggleMed(){const b=$('medBox');b.style.display=b.style.display==='block'?'none':'block'}
 function togglePass(){
   const i=$('regPass'),show=i.type==='password';
@@ -207,27 +227,58 @@ function togglePass(){
   $('eyeBtn').innerHTML=`<i class="fas fa-eye${show?'-slash':''}"></i>`;
 }
 
-async function changeMsg(txt,p,d=1200){
-  const m=$('m-text');m.style.opacity='0';
-  await new Promise(r=>setTimeout(r,300));
-  m.textContent=txt;m.style.opacity='1';$('loader-bar').style.width=p+'%';
-  await new Promise(r=>setTimeout(r,d));
+let dataReady=false;
+function intro(){
+  return new Promise(resolve=>{
+    const cv=$('introCv'),c=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight;
+    const wait=()=>{const iv=setInterval(()=>{if(dataReady){clearInterval(iv);setTimeout(resolve,400)}},100)};
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const img=new Image();
+    img.onerror=wait;
+    img.onload=()=>{
+      const lw=Math.min(W*.62,300),lh=lw*img.height/img.width,ox=(W-lw)/2,oy=H*.42-lh/2;
+      if(reduce){c.drawImage(img,ox,oy,lw,lh);wait();return}
+      const o=document.createElement('canvas');o.width=Math.round(lw);o.height=Math.round(lh);
+      const oc=o.getContext('2d');oc.drawImage(img,0,0,o.width,o.height);
+      const d=oc.getImageData(0,0,o.width,o.height).data,pts=[];
+      for(let y=0;y<o.height;y+=4)for(let x=0;x<o.width;x+=4)if(d[(y*o.width+x)*4+3]>140)pts.push({tx:ox+x,ty:oy+y,x:Math.random()*W,y:Math.random()<.5?-20:H+20,dl:Math.random()*.6,c:Math.random()>.5?'#5cffa3':'#2de2d0'});
+      const t0=performance.now(),cx=W/2,cy=oy+lh/2;let fT=0;
+      (function frame(now){
+        const t=(now-t0)/1000;
+        c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);
+        c.globalCompositeOperation='lighter';
+        for(const p of pts){
+          const k=Math.min(1,Math.max(0,(t-p.dl)/1.1)),e=1-Math.pow(1-k,3);
+          c.globalAlpha=.3+.7*e;c.fillStyle=p.c;
+          c.fillRect(p.x+(p.tx-p.x)*e,p.y+(p.ty-p.y)*e,3,3);
+        }
+        c.globalAlpha=1;c.globalCompositeOperation='source-over';
+        const a=Math.min(1,Math.max(0,(t-1.3)/.7));
+        if(a>0){c.save();c.globalAlpha=a;c.shadowColor='#5cffa3';c.shadowBlur=28;c.drawImage(img,ox,oy,lw,lh);c.restore()}
+        if(t>1.6)for(let i=0;i<3;i++){const r=((t-1.6)*90+i*60)%180;c.strokeStyle='rgba(92,255,163,'+((1-r/180)*.5)+')';c.lineWidth=2;c.beginPath();c.arc(cx,cy,40+r*1.2,0,6.283);c.stroke()}
+        if(!fT&&((t>2.4&&dataReady)||t>7)){fT=now;navigator.vibrate&&navigator.vibrate(40)}
+        if(fT){const f=(now-fT)/450;c.fillStyle='rgba(92,255,163,'+Math.max(0,.55*(1-f))+')';c.fillRect(0,0,W,H);if(f>=1){resolve();return}}
+        requestAnimationFrame(frame);
+      })(t0);
+    };
+    img.src='logo.png';
+  });
 }
 async function run(){
-  const t=T[lang];
-  if(!code){finish('mainLanding');return}
-  await changeMsg(t.load1,50,600);
+  const t=T[lang],ip=intro(),m=$('m-text');
+  m.textContent=t.load1;m.style.opacity=1;
+  if(!code){dataReady=true;await ip;finish('mainLanding');return}
   try{
     const res=await fetch(`${webAppUrl}?read=${encodeURIComponent(code)}`);
     const data=await res.json();
     if(data.status==="تم التفعيل"){
-      globalData=data;renderData(data);
-      await changeMsg(t.load2,100,600);finish('displayCard');
+      globalData=data;renderData(data);m.textContent=t.load2;
+      dataReady=true;await ip;finish('displayCard');
     }else{
-      await changeMsg(t.load3,100,800);
-      $('hCode').value=code;finish('regCard');
+      $('hCode').value=code;m.textContent=t.load3;
+      dataReady=true;await ip;finish('regCard');
     }
-  }catch(e){finish('mainLanding')}
+  }catch(e){dataReady=true;await ip;finish('mainLanding')}
 }
 
 function renderData(d){
@@ -337,6 +388,8 @@ $('regForm').onsubmit=function(e){
   .catch(()=>{btn.disabled=false;setMode(editing)});
 };
 
+{const r=$('htmlRoot');r.dir=lang==='ar'?'rtl':'ltr';r.lang=lang}
+if(/iPhone|iPad|iPod/.test(navigator.userAgent))$('iosTip').style.display='block';
 applyLang();init();animate();window.onload=run;window.onresize=init;
 </script>
 </body>
