@@ -70,7 +70,8 @@ h1,.logo{font-size:0;color:transparent;height:90px;margin:0 auto 6px;background:
 .about{font-size:.88rem;color:#cfe;line-height:1.7;margin:10px 0;text-align:start}
 .steps{text-align:start;padding-inline-start:22px;margin:8px 0;color:#ddd;font-size:.9rem;line-height:1.9}
 .tip{display:none;font-size:.8rem;color:var(--neon-2);margin:6px 0 0;text-align:start}
-.inst{display:none;text-align:start;font-size:.85rem;line-height:1.7;color:#ddd;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;margin:6px 0;border-inline-start:3px solid var(--neon)}
+.inst p{margin:4px 0}
+.inst{text-align:start;font-size:.85rem;line-height:1.7;color:#ddd;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;margin:6px 0;border-inline-start:3px solid var(--neon)}
 </style>
 </head>
 <body>
@@ -89,6 +90,8 @@ h1,.logo{font-size:0;color:transparent;height:90px;margin:0 auto 6px;background:
   <div class="sec" data-i="howT"></div>
   <ol class="steps"><li data-i="s1"></li><li data-i="s2"></li><li data-i="s3"></li></ol>
   <p class="tip" id="iosTip" data-i="iosTip"></p>
+  <div class="sec" data-i="instH"></div>
+  <div class="inst"><p data-i="instIos"></p><p data-i="instAnd"></p><p data-i="instNote"></p></div>
   <div class="sign">PROJECT BY: WELF BASSAM</div>
 </div>
 
@@ -108,8 +111,14 @@ h1,.logo{font-size:0;color:transparent;height:90px;margin:0 auto 6px;background:
   </div>
   <div id="medBox"></div>
   <div class="btns"><button class="btn ghost" onclick="saveContact()"><i class="fas fa-address-card"></i> <span data-i="save"></span></button></div>
-  <div class="btns"><button class="btn ghost" onclick="toggleInst()"><i class="fas fa-mobile-screen"></i> <span data-i="inst"></span></button></div>
-  <div class="inst" id="instBox"></div>
+</div>
+
+<div class="card" id="doneCard">
+  <h1>أثَـــر</h1>
+  <div class="tagline" data-i="doneT"></div>
+  <p class="thanks" data-i="doneM"></p>
+  <div class="inst"><p id="dIos" data-i="instIos"></p><p id="dAnd" data-i="instAnd"></p></div>
+  <div class="btns"><button class="btn call" onclick="location.reload()" data-i="cont"></button></div>
 </div>
 
 <div class="card" id="regCard">
@@ -142,7 +151,7 @@ h1,.logo{font-size:0;color:transparent;height:90px;margin:0 auto 6px;background:
 const webAppUrl='https://script.google.com/macros/s/AKfycbyMbo87H2nz1c2I9pV1j20A80XKL9mr6ahEhXjMnjWG6j4IjyvaCBBReRhe_gPkVA5s/exec';
 const code=new URLSearchParams(location.search).get('code');
 const $=id=>document.getElementById(id);
-let lang=/^ar/i.test(navigator.language||'ar')?'ar':'en',editing=false,globalData={},editPass='';
+let lang='ar',editing=false,globalData={},editPass='';
 
 const T={
 ar:{d1:'في أثَـــر، نحوّل القطع الفنية إلى مخازن رقمية للذكريات.',d2:'دمجنا سحر الريزن اليدوي بتقنية NFC المتطورة لتخليد هويتك بلمسة واحدة من جوالك.',
@@ -157,7 +166,7 @@ load1:'جاري البحث عن صاحب الأثر...',load2:'تم العثور
 locMsg:'وجدت قطعتك من أثر 🤍 هذا موقعي:',locErr:'تعذر تحديد الموقع. فعّل صلاحية الموقع وأعد المحاولة.',
 prompt:'أدخل كلمة السر (4 أرقام):',bad:'كلمة السر غير صحيحة.',locked:'تم إيقاف المحاولات مؤقتاً. حاول بعد 15 دقيقة.',neterr:'تعذر الاتصال. تأكد من الإنترنت وأعد المحاولة.',ok:'تم بنجاح!',proc:'جاري الحفظ...',
 about:'ميدالية وملصق يتوهجان في الظلام، فيهما شريحة NFC. إذا ضاعت وقرّب أحد جواله منها، تظهر له بياناتك للتواصل معك.',howT:'كيف تفعّل قطعتك',s1:'قرّب جوالك من القطعة.',s2:'اضغط على الإشعار الذي يظهر لك.',s3:'سجّل بياناتك واختر كلمة سر من 4 أرقام.',iosTip:'على الآيفون يظهر إشعار صغير بعد التقريب، اضغط عليه لفتح الصفحة.',
-inst:'أضف صفحتك إلى الشاشة الرئيسية',instIos:'آيفون: اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية». ستفتح صفحتك مباشرة.',instAnd:'أندرويد: اضغط قائمة المتصفح (⋮)، ثم «إضافة إلى الشاشة الرئيسية».'},
+instH:'ثبّت أثر على شاشتك',instNote:'ثبّتها من صفحة قطعتك بعد التفعيل لتفتح لك بياناتك مباشرة.',doneT:'تم التفعيل 🎉',doneM:'ثبّت صفحتك الآن لتفتح بياناتك بلمسة واحدة. هذي الخطوة لا تظهر مرة ثانية:',cont:'متابعة',regFail:'تعذر الحفظ. تأكد من البيانات وأعد المحاولة.',instIos:'آيفون: اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية». ستفتح صفحتك مباشرة.',instAnd:'أندرويد: اضغط قائمة المتصفح (⋮)، ثم «إضافة إلى الشاشة الرئيسية».'},
 en:{d1:'At Athar, we turn art pieces into digital keepsakes.',d2:'Handmade resin meets NFC to carry your identity with one tap of your phone.',
 found:'An Athar piece was found 🤍',thanks:'Thank you for your honesty. The owner is waiting to hear from you.',
 call:'Call',wa:'WhatsApp',loc:'Send my location to the owner',save:'Save to Contacts',med:'Emergency medical info',
@@ -170,7 +179,7 @@ load1:'Searching for the owner...',load2:'Information found!',load3:'New piece..
 locMsg:'I found your Athar piece 🤍 here is my location:',locErr:'Could not get location. Allow location access and try again.',
 prompt:'Enter password (4 digits):',bad:'Incorrect password.',locked:'Attempts paused. Try again in 15 minutes.',neterr:'Connection failed. Check your internet and try again.',ok:'Done!',proc:'Saving...',
 about:'A glow-in-the-dark keychain or sticker with an NFC chip. If it is lost, anyone who taps it with a phone sees how to reach you.',howT:'How to activate your piece',s1:'Hold your phone near the piece.',s2:'Tap the notification that appears.',s3:'Enter your details and choose a 4-digit password.',iosTip:'On iPhone a small notification appears after tapping. Tap it to open the page.',
-inst:'Add your page to the Home Screen',instIos:'iPhone: tap Share in Safari, then "Add to Home Screen". Your page will open directly.',instAnd:'Android: tap the browser menu (⋮), then "Add to Home screen".'}};
+instH:'Add Athar to your Home Screen',instNote:'Add it from your own piece page after activation so it opens your details directly.',doneT:'Activated 🎉',doneM:'Add your page now to open your details in one tap. This step will not appear again:',cont:'Continue',regFail:'Could not save. Check your details and try again.',instIos:'iPhone: tap Share in Safari, then "Add to Home Screen". Your page will open directly.',instAnd:'Android: tap the browser menu (⋮), then "Add to Home screen".'}};
 
 const medicalDict={"حساسية اللاكتوز":"Lactose Intolerance","حساسية الحليب":"Milk Allergy","حساسية الفول السوداني":"Peanut Allergy","حساسية المكسرات":"Tree Nut Allergy","حساسية القمح":"Wheat Allergy","حساسية الجلوتين":"Gluten Allergy / Celiac","حساسية البيض":"Egg Allergy","حساسية السمك":"Fish Allergy","حساسية المأكولات البحرية":"Seafood Allergy","حساسية الصويا":"Soy Allergy","حساسية البنسلين":"Penicillin Allergy","حساسية السلفا":"Sulfa Allergy","حساسية المضادات الحيوية":"Antibiotic Allergy","حساسية الأسبرين":"Aspirin Allergy","حساسية الإيبوبروفين":"Ibuprofen Allergy","حساسية اللاتكس":"Latex Allergy","سكر":"Diabetes","السكر":"Diabetes","مرض السكر":"Diabetes","السكري":"Diabetes","ضغط":"Hypertension","الضغط":"Hypertension","ارتفاع الضغط":"High Blood Pressure","ربو":"Asthma","الربو":"Asthma","صرع":"Epilepsy","الصرع":"Epilepsy","أمراض قلب":"Heart Disease","القلب":"Heart Disease","قولون عصبي":"Irritable Bowel Syndrome","غدة درقية":"Thyroid Disorder"};
 const CHIPS=["حساسية اللاكتوز","حساسية البنسلين","حساسية الفول السوداني","حساسية المكسرات","سكر","ضغط","ربو","صرع"];
@@ -212,14 +221,7 @@ function toggleLanguage(){
   const r=$('htmlRoot');r.dir=lang==='ar'?'rtl':'ltr';r.lang=lang;
   applyLang();
   if(globalData.name)renderData(globalData);
-  if($('instBox').style.display==='block')instRender();
 }
-function instRender(){
-  const t=T[lang],u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u),an=/Android/.test(u);
-  $('instBox').textContent=ios?t.instIos:an?t.instAnd:t.instIos+'\n'+t.instAnd;
-  $('instBox').style.whiteSpace='pre-line';
-}
-function toggleInst(){const b=$('instBox');if(b.style.display==='block'){b.style.display='none'}else{instRender();b.style.display='block'}}
 function toggleMed(){const b=$('medBox');b.style.display=b.style.display==='block'?'none':'block'}
 function togglePass(){
   const i=$('regPass'),show=i.type==='password';
@@ -384,12 +386,19 @@ $('regForm').onsubmit=function(e){
   params.append('itemCode',$('hCode').value);
   if(editing)params.append('oldPassword',editPass);
   fetch(webAppUrl,{method:'POST',mode:'no-cors',body:params})
-  .then(()=>{btn.textContent='✓ '+t.ok;btn.style.background='#25d366';setTimeout(()=>location.reload(),1300)})
+  .then(async()=>{
+    if(editing){btn.textContent='✓ '+t.ok;btn.style.background='#25d366';setTimeout(()=>location.reload(),1300);return}
+    await new Promise(r=>setTimeout(r,900));
+    let okk=true;
+    try{const r=await fetch(`${webAppUrl}?read=${encodeURIComponent($('hCode').value)}`);okk=(await r.json()).status==="تم التفعيل"}catch(e){}
+    if(okk){$('regCard').style.display='none';const d=$('doneCard');d.style.display='block';setTimeout(()=>d.style.opacity='1',50)}
+    else{alert(t.regFail);btn.disabled=false;setMode(false)}
+  })
   .catch(()=>{btn.disabled=false;setMode(editing)});
 };
 
 {const r=$('htmlRoot');r.dir=lang==='ar'?'rtl':'ltr';r.lang=lang}
-if(/iPhone|iPad|iPod/.test(navigator.userAgent))$('iosTip').style.display='block';
+{const ua=navigator.userAgent;if(/iPhone|iPad|iPod/.test(ua)){$('iosTip').style.display='block';$('dAnd').style.display='none'}else if(/Android/.test(ua))$('dIos').style.display='none'}
 applyLang();init();animate();window.onload=run;window.onresize=init;
 </script>
 </body>
